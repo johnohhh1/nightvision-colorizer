@@ -1,0 +1,22 @@
+services:
+  colorizer:
+    build: .
+    container_name: nightvision-colorizer
+    ports:
+      - "7865:7865"
+    volumes:
+      # Persist colorized output videos
+      - ./outputs:/app/outputs
+      # Persist HuggingFace model cache (DDColor weights ~912MB)
+      - hf_cache:/root/.cache/huggingface
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [ gpu ]
+    restart: unless-stopped
+
+volumes:
+  hf_cache:
